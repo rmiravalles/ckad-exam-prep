@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: orders-api
+  name: orders-api
+  namespace: ckad
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: orders-api
+  template:
+    metadata:
+      labels:
+        app: orders-api
+    spec:
+      containers:
+      - image: nginx:1.27
+        name: orders-api-container
+        ports:
+        - containerPort: 80
+        resources:
+          requests:
+            cpu: 200m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 256Mi
+        livenessProbe:
+          httpGet:
+            path: /
+           port: 80
+           initialDelaySeconds: 10
+           periodSeconds: 5
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 80
+            periodSeconds: 5
+        env:
+          - name: APP_ENV
+            valueFrom:
+              configMapKeyRef:
+                name: orders-config
+                key: APP_ENV
+          - name: APP_LOG_LEVEL
+            valueFrom:
+              configMapKeyRef:
+                name: orders-config
+                key: APP_LOG_LEVEL
+          - name: APP_NAME
+            valueFrom:
+              configMapKeyRef:
+                name: orders-config
+                key: APP_NAME
+          - name: DB_USERNAME
+            valueFrom:
+              secretKeyRef:
+                name: orders-secret
+                key: DB_USERNAME
+          - name: DB_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: orders-secret
+                key: DB_PASSWORD
